@@ -90,40 +90,10 @@ while (true) {
 
 console.log("Edges:", edges);
 
-function convertToUndirectedGraph(
-  edges: Record<string, string[]>,
-): Record<string, string[]> {
-  // add reverse edges to make the graph undirected
-  const undirectedEdges: Record<string, Set<string>> = {};
-
-  for (const [user, neighbors] of Object.entries(edges)) {
-    if (!undirectedEdges[user]) {
-      undirectedEdges[user] = new Set();
-    }
-    for (const neighbor of neighbors) {
-      undirectedEdges[user].add(neighbor);
-      if (!undirectedEdges[neighbor]) {
-        undirectedEdges[neighbor] = new Set();
-      }
-      undirectedEdges[neighbor].add(user);
-    }
-  }
-
-  // convert sets back to arrays
-  const undirectedGraph: Record<string, string[]> = {};
-  for (const [user, neighborsSet] of Object.entries(undirectedEdges)) {
-    undirectedGraph[user] = Array.from(neighborsSet);
-  }
-
-  return undirectedGraph;
-}
-
-const undirectedGraph = convertToUndirectedGraph(edges);
-
-// users missing from the graph are those who appeared in the undirected graph but not in the original edges
-const missingUsers = Object.keys(undirectedGraph).filter(
-  (user) => !edges.hasOwnProperty(user),
-);
+// users missing from the graph are those who appear as a neighbor but don't have their own entry in the edges object
+const missingUsers = Object.values(edges)
+  .flat()
+  .filter((user) => !edges[user]);
 
 if (missingUsers.length > 0) {
   console.warn("Couldn't find these users:", missingUsers);
@@ -134,33 +104,34 @@ if (missingUsers.length > 0) {
 function verifyRingGraph(
   undirectedGraph: Record<string, string[]>,
 ): boolean | string {
+  const users = Object.keys(undirectedGraph);
   const visited = new Set<string>();
 
   function dfs(user: string) {
     if (visited.has(user)) return;
     visited.add(user);
-    for (const neighbor of undirectedGraph[user]!) {
+    for (const neighbor of undirectedGraph[user] || []) {
       dfs(neighbor);
     }
   }
 
-  const startUser = Object.keys(undirectedGraph)[0]!;
-  dfs(startUser);
+  // Start DFS from the first user
+  dfs(users[0]!);
 
   // Check if all users were visited and each user has exactly two neighbors
-  const allVisited = visited.size === Object.keys(undirectedGraph).length;
-  const allHaveTwoNeighbors = Object.values(undirectedGraph).every(
-    (neighbors) => neighbors.length === 2,
+  const allVisited = users.every((user) => visited.has(user));
+  const allHaveTwoNeighbors = users.every(
+    (user) => (undirectedGraph[user] || []).length === 2,
   );
 
   if (!allVisited) {
-    return "The graph is not fully connected.";
+    return "The graph is disconnected.";
   }
   if (!allHaveTwoNeighbors) {
     return "Not all users have exactly two neighbors.";
   }
 
-  return allVisited && allHaveTwoNeighbors;
+  return true;
 }
 
 function toDot(edges: Record<string, string[]>): string {
@@ -180,7 +151,7 @@ function toDot(edges: Record<string, string[]>): string {
   return lines.join("\n");
 }
 
-const isRing = verifyRingGraph(undirectedGraph);
+const isRing = verifyRingGraph(edges);
 console.log("Is the graph a perfect ring?", isRing);
 
 const dotOutput = toDot(edges);
