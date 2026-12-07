@@ -1,0 +1,5 @@
+*.tsbuildinfo
+/dist
+/.direnv
+/node_modules
+
