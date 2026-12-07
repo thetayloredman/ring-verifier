@@ -4,9 +4,6 @@
     buildInputs = with pkgs; [
       nodejs
       pnpm
-
-      nixfmt
-      statix
     ];
   };
 }

@@ -2,4 +2,5 @@
 /dist
 /.direnv
 /node_modules
-
+/ring.dot
+/ring.png
