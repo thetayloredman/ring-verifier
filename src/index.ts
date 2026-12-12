@@ -1,6 +1,11 @@
 const TARGET_ROOM_ID_NO_SIGIL = "l_iCBsK-Er0xJYltmyZUxhF9wIHCd2czcHgCtAezdFw";
 const TARGET_ROOM_ALISES_NO_SIGIL = ["ring4440:zirco.dev"];
-const KNOWN_ENTRYPOINTS = ["@logn:zirco.dev"];
+const KNOWN_ENTRYPOINTS = [
+  "@logn:zirco.dev",
+  "@meow:melthecat.dev",
+  "@stelle:shork.ch",
+  "@hana:mazie.rocks",
+];
 
 import { writeFile } from "node:fs/promises";
 import { REST, route } from "@matrix-nebu/api";
@@ -26,7 +31,12 @@ const matrixURIExtractor =
   /"(matrix:(u|r|roomid)\/(.+?)|https:\/\/matrix\.to\/#\/([#@!])(.+?))"/g;
 
 function extractNeighbors(html: string): [string, string] {
-  const matches = [...html.matchAll(matrixURIExtractor)];
+  let matches;
+  try {
+    matches = [...html.matchAll(matrixURIExtractor)];
+  } catch (e) {
+    throw new Error("Found no Matrix URIs");
+  }
   // matches[n] = [full match, full URI, u|r|roomid|#|@|!, remainder]
 
   // find whichever match is for ring4440's room ID. presumably this lives in between the two user
