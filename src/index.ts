@@ -1,5 +1,8 @@
 const TARGET_ROOM_ID_NO_SIGIL = "l_iCBsK-Er0xJYltmyZUxhF9wIHCd2czcHgCtAezdFw";
-const TARGET_ROOM_ALISES_NO_SIGIL = ["ring4440:zirco.dev"];
+const TARGET_ROOM_ALISES_NO_SIGIL = [
+  "ring4440:zirco.dev",
+  "#ring4440:fomx.gay",
+];
 const KNOWN_ENTRYPOINTS = [
   "@logn:zirco.dev",
   "@meow:melthecat.dev",
@@ -28,7 +31,7 @@ async function getBioHtml(userId: string) {
 }
 
 const matrixURIExtractor =
-  /"(matrix:(u|r|roomid)\/(.+?)|https:\/\/matrix\.to\/#\/([#@!])(.+?))"/g;
+  /['"](matrix:(u|r|roomid)\/(.+?)|https:\/\/matrix\.to\/#\/([#@!])(.+?))['"]/g;
 
 function extractNeighbors(html: string): [string, string] {
   let matches;
@@ -94,6 +97,7 @@ while (true) {
     edges[userId] = [left, right];
     queue.push(left, right);
   } catch (e) {
+    edges[userId] = [];
     console.error(`Error processing ${userId}:`, e);
   }
 }
@@ -152,6 +156,10 @@ function toDot(edges: Record<string, string[]>): string {
   ];
 
   for (const [user, neighbors] of Object.entries(edges)) {
+    if (neighbors.length === 0) {
+      lines.push(`  "${user}" [fillcolor="#ffcccc"];`);
+    }
+
     for (const neighbor of neighbors) {
       lines.push(`  "${user}" -> "${neighbor}";`);
     }
